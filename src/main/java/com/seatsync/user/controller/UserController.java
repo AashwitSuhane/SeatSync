@@ -1,6 +1,8 @@
 
 package com.seatsync.user.controller;
 
+import com.seatsync.user.dto.LoginRequest;
+import com.seatsync.user.dto.LoginResponse;
 import com.seatsync.user.dto.RegisterRequest;
 import com.seatsync.user.dto.RegisterResponse;
 import com.seatsync.user.entity.User;
@@ -35,5 +37,17 @@ public class UserController {
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
-}
 
+    @PostMapping("/login")
+    public ResponseEntity<?> login(
+            @Valid @RequestBody LoginRequest request) {
+
+        try {
+            LoginResponse response = userService.loginUser(request);
+            return ResponseEntity.ok(response);
+        } catch (IllegalArgumentException exception) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(exception.getMessage());
+        }
+    }
+}
