@@ -11,16 +11,28 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<Map<String, String>> handleIllegalArgument(
-            IllegalArgumentException exception) {
+    @ExceptionHandler(RuntimeException.class)
+    public ResponseEntity<Map<String, String>> handleRuntimeException(
+            RuntimeException exception) {
 
-        HttpStatus status = exception.getMessage() != null
-                && exception.getMessage().equals("Bus not found")
-                ? HttpStatus.NOT_FOUND
-                : HttpStatus.BAD_REQUEST;
+        String message = exception.getMessage();
+
+        HttpStatus status = HttpStatus.BAD_REQUEST;
+
+        if ("Seat is not available".equals(message)
+                || "Booking is already cancelled".equals(message)) {
+            status = HttpStatus.CONFLICT;
+        } else if ("Booking not found".equals(message)
+                || "Bus not found".equals(message)
+                || "Seat not found".equals(message)
+                || "User not found".equals(message)) {
+            status = HttpStatus.NOT_FOUND;
+        } else if ("You cannot cancel another user's booking".equals(message)) {
+            status = HttpStatus.FORBIDDEN;
+        }
 
         return ResponseEntity.status(status)
-                .body(Map.of("error", exception.getMessage()));
+                .body(Map.of("error",
+                        message != null ? message : "An unexpected error occurred"));
     }
 }
