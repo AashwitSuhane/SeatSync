@@ -66,7 +66,7 @@ public class BookingService {
         booking.setSeat(seat);
         booking.setFare(bus.getFare());
         booking.setBookingTime(LocalDateTime.now());
-        booking.setStatus(BookingStatus.CONFIRMED);
+        booking.setStatus(BookingStatus.PENDING);
 
         Booking savedBooking = bookingRepository.save(booking);
 
