@@ -74,18 +74,17 @@ public class BookingService {
     }
 
     @Transactional(readOnly = true)
-    public List<BookingResponse> getAllBookings() {
-        return bookingRepository.findAll()
-                .stream()
-                .map(this::convertToResponse)
-                .toList();
-    }
+    public BookingResponse getBookingById(Long bookingId, String userEmail) {
 
-    @Transactional(readOnly = true)
-    public BookingResponse getBookingById(Long bookingId) {
+        User user = userRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new RuntimeException("User not found"));
 
         Booking booking = bookingRepository.findById(bookingId)
                 .orElseThrow(() -> new RuntimeException("Booking not found"));
+
+        if (!booking.getUser().getId().equals(user.getId())) {
+            throw new RuntimeException("Booking not found");
+        }
 
         return convertToResponse(booking);
     }

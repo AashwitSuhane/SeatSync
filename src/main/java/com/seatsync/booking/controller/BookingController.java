@@ -32,15 +32,20 @@ public class BookingController {
     }
 
     @GetMapping
-    public ResponseEntity<List<BookingResponse>> getAllBookings() {
-        return ResponseEntity.ok(bookingService.getAllBookings());
+    public ResponseEntity<List<BookingResponse>> getAllBookings(
+            Authentication authentication) {
+
+        return ResponseEntity.ok(
+                bookingService.getUserBookings(authentication.getName()));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<BookingResponse> getBookingById(
-            @PathVariable Long id) {
+            @PathVariable Long id,
+            Authentication authentication) {
 
-        return ResponseEntity.ok(bookingService.getBookingById(id));
+        return ResponseEntity.ok(
+                bookingService.getBookingById(id, authentication.getName()));
     }
 
     @GetMapping("/user")
