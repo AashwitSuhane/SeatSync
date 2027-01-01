@@ -73,6 +73,7 @@ public class BookingService {
         return convertToResponse(savedBooking);
     }
 
+
     @Transactional(readOnly = true)
     public BookingResponse getBookingById(Long bookingId, String userEmail) {
 
@@ -88,6 +89,7 @@ public class BookingService {
 
         return convertToResponse(booking);
     }
+
 
     @Transactional(readOnly = true)
     public List<BookingResponse> getUserBookings(String userEmail) {

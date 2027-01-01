@@ -1,3 +1,4 @@
+
 package com.seatsync.booking.controller;
 
 import com.seatsync.booking.dto.BookingRequest;
@@ -32,7 +33,7 @@ public class BookingController {
     }
 
     @GetMapping
-    public ResponseEntity<List<BookingResponse>> getAllBookings(
+    public ResponseEntity<List<BookingResponse>> getUserBookings(
             Authentication authentication) {
 
         return ResponseEntity.ok(
@@ -46,14 +47,6 @@ public class BookingController {
 
         return ResponseEntity.ok(
                 bookingService.getBookingById(id, authentication.getName()));
-    }
-
-    @GetMapping("/user")
-    public ResponseEntity<List<BookingResponse>> getUserBookings(
-            Authentication authentication) {
-
-        return ResponseEntity.ok(
-                bookingService.getUserBookings(authentication.getName()));
     }
 
     @PutMapping("/{id}/cancel")
