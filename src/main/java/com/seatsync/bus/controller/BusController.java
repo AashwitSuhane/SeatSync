@@ -7,6 +7,9 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import java.math.BigDecimal;
+import java.util.List;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 
@@ -56,5 +59,24 @@ public class BusController {
             @Valid @RequestBody BusRequest request) {
 
         return ResponseEntity.ok(busService.updateBus(id, request));
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<List<BusResponse>> searchBuses(
+            @RequestParam(required = false) String source,
+            @RequestParam(required = false) String destination,
+            @RequestParam(required = false) String busType,
+            @RequestParam(required = false) BigDecimal minFare,
+            @RequestParam(required = false) BigDecimal maxFare
+    ) {
+        return ResponseEntity.ok(
+                busService.searchBuses(
+                        source,
+                        destination,
+                        busType,
+                        minFare,
+                        maxFare
+                )
+        );
     }
 }
