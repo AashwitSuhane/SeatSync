@@ -21,6 +21,9 @@ import java.util.List;
 @Service
 public class BookingService {
 
+    private static final List<BookingStatus> ACTIVE_STATUSES =
+            List.of(BookingStatus.PENDING, BookingStatus.CONFIRMED);
+
     private final BookingRepository bookingRepository;
     private final UserRepository userRepository;
     private final BusRepository busRepository;
@@ -31,6 +34,7 @@ public class BookingService {
             UserRepository userRepository,
             BusRepository busRepository,
             SeatRepository seatRepository) {
+
         this.bookingRepository = bookingRepository;
         this.userRepository = userRepository;
         this.busRepository = busRepository;
@@ -38,19 +42,25 @@ public class BookingService {
     }
 
     @Transactional
-    public BookingResponse createBooking(BookingRequest request, String userEmail) {
+    public BookingResponse createBooking(
+            BookingRequest request,
+            String userEmail) {
 
         User user = userRepository.findByEmail(userEmail)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() ->
+                        new RuntimeException("User not found"));
 
         Bus bus = busRepository.findById(request.getBusId())
-                .orElseThrow(() -> new RuntimeException("Bus not found"));
+                .orElseThrow(() ->
+                        new RuntimeException("Bus not found"));
 
         Seat seat = seatRepository.findByIdForUpdate(request.getSeatId())
-                .orElseThrow(() -> new RuntimeException("Seat not found"));
+                .orElseThrow(() ->
+                        new RuntimeException("Seat not found"));
 
         if (!seat.getBus().getId().equals(bus.getId())) {
-            throw new RuntimeException("Seat does not belong to this bus");
+            throw new RuntimeException(
+                    "Seat does not belong to this bus");
         }
 
         if (seat.getStatus() != SeatStatus.AVAILABLE) {
@@ -61,6 +71,7 @@ public class BookingService {
         seatRepository.save(seat);
 
         Booking booking = new Booking();
+
         booking.setUser(user);
         booking.setBus(bus);
         booking.setSeat(seat);
@@ -73,15 +84,18 @@ public class BookingService {
         return convertToResponse(savedBooking);
     }
 
-
     @Transactional(readOnly = true)
-    public BookingResponse getBookingById(Long bookingId, String userEmail) {
+    public BookingResponse getBookingById(
+            Long bookingId,
+            String userEmail) {
 
         User user = userRepository.findByEmail(userEmail)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() ->
+                        new RuntimeException("User not found"));
 
         Booking booking = bookingRepository.findById(bookingId)
-                .orElseThrow(() -> new RuntimeException("Booking not found"));
+                .orElseThrow(() ->
+                        new RuntimeException("Booking not found"));
 
         if (!booking.getUser().getId().equals(user.getId())) {
             throw new RuntimeException("Booking not found");
@@ -90,12 +104,12 @@ public class BookingService {
         return convertToResponse(booking);
     }
 
-
     @Transactional(readOnly = true)
     public List<BookingResponse> getUserBookings(String userEmail) {
 
         User user = userRepository.findByEmail(userEmail)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() ->
+                        new RuntimeException("User not found"));
 
         return bookingRepository.findByUserId(user.getId())
                 .stream()
@@ -104,31 +118,47 @@ public class BookingService {
     }
 
     @Transactional
-    public BookingResponse cancelBooking(Long bookingId, String userEmail) {
+    public BookingResponse cancelBooking(
+            Long bookingId,
+            String userEmail) {
 
         User user = userRepository.findByEmail(userEmail)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() ->
+                        new RuntimeException("User not found"));
 
-        Booking booking = bookingRepository.findById(bookingId)
-                .orElseThrow(() -> new RuntimeException("Booking not found"));
+        Booking booking = bookingRepository.findByIdForUpdate(bookingId)
+                .orElseThrow(() ->
+                        new RuntimeException("Booking not found"));
 
         if (!booking.getUser().getId().equals(user.getId())) {
-            throw new RuntimeException("You cannot cancel another user's booking");
+            throw new RuntimeException(
+                    "You cannot cancel another user's booking");
         }
 
         if (booking.getStatus() == BookingStatus.CANCELLED) {
-            throw new RuntimeException("Booking is already cancelled");
+            throw new RuntimeException(
+                    "Booking is already cancelled");
         }
 
-        Seat seat = seatRepository.findByIdForUpdate(booking.getSeat().getId())
-                .orElseThrow(() -> new RuntimeException("Seat not found"));
-
-        seat.setStatus(SeatStatus.AVAILABLE);
-        seatRepository.save(seat);
+        Seat seat = seatRepository.findByIdForUpdate(
+                        booking.getSeat().getId())
+                .orElseThrow(() ->
+                        new RuntimeException("Seat not found"));
 
         booking.setStatus(BookingStatus.CANCELLED);
+        Booking cancelledBooking =
+                bookingRepository.saveAndFlush(booking);
 
-        Booking cancelledBooking = bookingRepository.save(booking);
+        boolean anotherActiveBooking =
+                bookingRepository.existsActiveBookingForSeat(
+                        seat.getId(),
+                        ACTIVE_STATUSES
+                );
+
+        if (!anotherActiveBooking) {
+            seat.setStatus(SeatStatus.AVAILABLE);
+            seatRepository.save(seat);
+        }
 
         return convertToResponse(cancelledBooking);
     }

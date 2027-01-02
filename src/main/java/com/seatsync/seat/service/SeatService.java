@@ -1,4 +1,3 @@
-
 package com.seatsync.seat.service;
 
 import com.seatsync.bus.entity.Bus;
